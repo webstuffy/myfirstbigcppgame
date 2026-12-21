@@ -13,9 +13,16 @@ else()
 	add_compile_options(-maxv2 -mfma)
 endif()
 
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build Raylib statically" FORCE)
+
 project(mygame)
 
-file(GLOB_RECURSE MY_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+add_subdirectory(thirdparty/raylib-5.0)
+add_subdirectory(thirdparty/imgui-docking)
+add_subdirectory(thirdparty/rlImGui)
+
+file(GLOB_RECURSE MY_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/gameLayer/*.cpp")
+file(GLOB_RECURSE MY_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/*.cpp")
 
 add_executable(mygame)
 
@@ -31,7 +38,7 @@ else()
 	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC PRODUCTION_BUILD=0)
 endif()
 
-target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${MY_SOURCES})
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${MY_SOURCES} "src/gameLayer/gameMain.cpp")
 
 if (MSVC)
 	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC _CRT_SECURE_NO_WARNINGS)
@@ -50,3 +57,5 @@ elseif(APPLE OR UNIX)
 endif()
 
 target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/)
+
+target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE raylib_static imgui rlimgui)
